@@ -66,14 +66,14 @@
     
     <!-- Description for auto_correction -->
     <string name="auto_correction_summary">Automatically correct the previous word</string>
-	
+        
     <!-- Option to enable text prediction -->
     <string name="prediction">Word suggestions</string>
     <!-- Category title for text prediction -->
     <string name="prediction_category">Word suggestion settings</string>
     <!-- Description for text prediction -->
     <string name="prediction_summary">Enable auto completion while typing</string>
-	
+        
     <!-- Dialog title for auto complete choices -->
     <string name="auto_complete_dialog_title">Auto completion</string>
     
@@ -81,7 +81,7 @@
     <string name="prediction_landscape">Increase text field size</string> 
     <!-- Description for text prediction -->
     <string name="prediction_landscape_summary">Hide word suggestions in landscape view</string>
-	
+        
     <!-- Option to enable auto capitalization of sentences -->
     <string name="auto_cap">Auto-capitalization</string> 
     <!-- Description for auto cap -->
@@ -357,6 +357,7 @@
 	<string name="layout_material_black" translatable="false">Material Black</string>
     <string name="layout_material_dark" translatable="false">Material Dark</string>
     <string name="layout_material_light" translatable="false">Material Light</string>
+    <string name="layout_auto" translatable="false">Auto (follow system theme)</string>
 
     <string-array name="keyboard_layout_modes" translatable="false">
         <item>@string/layout_ics</item>
@@ -367,6 +368,7 @@
         <item>@string/layout_gingerbread</item>
         <item>@string/layout_stone_bold</item>
         <item>@string/layout_trans_neon</item>
+        <item>@string/layout_auto</item>
     </string-array>
 
     <!--
@@ -375,15 +377,19 @@
     than any currently used one, and arrange the order as desired, matching the strings
     above.
     -->
+    <!-- Values 5 and 7 were previously swapped: "Material Black" mapped to the
+         Material Light layout and vice versa. Stored preferences keep rendering
+         the same layout as before; the labels now match what users see. -->
     <string-array name="keyboard_layout_modes_values" translatable="false">
         <item>0</item>
         <item>6</item>
-        <item>5</item>
-        <item>4</item>
         <item>7</item>
+        <item>4</item>
+        <item>5</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
+        <item>8</item>
     </string-array>
 
     <string name="subtype_mode_keyboard">keyboard</string>
