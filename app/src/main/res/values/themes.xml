@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base theme for the setup/settings screens.
+         windowOptOutEdgeToEdgeEnforcement keeps the classic system-bar
+         layout behavior on Android 15 (API 35). It is ignored on older
+         versions. -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.DarkActionBar">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
+    </style>
+</resources>
