@@ -1,17 +1,17 @@
 /*
  * Copyright (C) 2008 The Android Open Source Project
  *
- * Licensed under the Apache License, Version 2.0 (the "License"); you may not
- * use this file except in compliance with the License. You may obtain a copy of
- * the License at
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
- * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
- * License for the specific language governing permissions and limitations under
- * the License.
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 package org.pocketworkstation.pckeyboard;
@@ -59,8 +59,16 @@ public class KeyboardSwitcher implements
     // Symbols keyboard layout with the settings key
     public static final int KEYBOARDMODE_SYMBOLS_WITH_SETTINGS_KEY = R.id.mode_symbols_with_settings_key;
 
-    public static final String DEFAULT_LAYOUT_ID = "0";
+    /** Default theme: Auto (follows the system day/night setting). */
+    public static final String DEFAULT_LAYOUT_ID = "8";
     public static final String PREF_KEYBOARD_LAYOUT = "pref_keyboard_layout";
+
+    // Sentinel preference value: follow the system day/night setting.
+    private static final int THEME_AUTO = 8;
+    // THEMES indices used for auto resolution.
+    private static final int THEME_INDEX_MATERIAL_LIGHT = 5;
+    private static final int THEME_INDEX_MATERIAL_BLACK = 7;
+
     private static final int[] THEMES = new int[] {
         R.layout.input_ics,
         R.layout.input_gingerbread,
@@ -137,6 +145,8 @@ public class KeyboardSwitcher implements
     private LanguageSwitcher mLanguageSwitcher;
 
     private int mLayoutId;
+    private int mThemePrefId;   // raw preference value, may be THEME_AUTO
+    private int mNightMode = Configuration.UI_MODE_NIGHT_UNDEFINED;
 
     private static final KeyboardSwitcher sInstance = new KeyboardSwitcher();
 
@@ -153,8 +163,9 @@ public class KeyboardSwitcher implements
 
         final SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(ims);
-        sInstance.mLayoutId = Integer.valueOf(prefs.getString(
+        sInstance.mThemePrefId = parseThemePref(prefs.getString(
                 PREF_KEYBOARD_LAYOUT, DEFAULT_LAYOUT_ID));
+        sInstance.mLayoutId = sInstance.resolveThemeLayout(sInstance.mThemePrefId);
 
         sInstance.updateSettingsKeyState(prefs);
         prefs.registerOnSharedPreferenceChangeListener(sInstance);
@@ -603,21 +614,54 @@ public class KeyboardSwitcher implements
         }
     }
 
+    /** Maps a stored theme preference value to a concrete THEMES index.
+     * The THEME_AUTO sentinel resolves to Material Black at night and
+     * Material Light during the day. */
+    private int resolveThemeLayout(int themeId) {
+        if (themeId == THEME_AUTO) {
+            return isNightMode() ? THEME_INDEX_MATERIAL_BLACK : THEME_INDEX_MATERIAL_LIGHT;
+        }
+        return themeId;
+    }
+
+    private boolean isNightMode() {
+        int night = mNightMode;
+        if (night == Configuration.UI_MODE_NIGHT_UNDEFINED && mInputMethodService != null) {
+            night = mInputMethodService.getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK;
+        }
+        return night == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Called by the IME service when the system day/night mode changes. */
+    public void setNightMode(int nightMode) {
+        mNightMode = nightMode;
+    }
+
+    private static int parseThemePref(String value) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return Integer.parseInt(DEFAULT_LAYOUT_ID);
+        }
+    }
+
     public LatinKeyboardView getInputView() {
         return mInputView;
     }
 
     public void recreateInputView() {
-        changeLatinKeyboardView(mLayoutId, true);
+        changeLatinKeyboardView(mThemePrefId, true);
     }
 
     private void changeLatinKeyboardView(int newLayout, boolean forceReset) {
+        newLayout = resolveThemeLayout(newLayout);
+        if (newLayout < 0 || newLayout >= THEMES.length) {
+            newLayout = resolveThemeLayout(Integer.parseInt(DEFAULT_LAYOUT_ID));
+        }
         if (mLayoutId != newLayout || mInputView == null || forceReset) {
             if (mInputView != null) {
                 mInputView.closing();
-            }
-            if (THEMES.length <= newLayout) {
-                newLayout = Integer.valueOf(DEFAULT_LAYOUT_ID);
             }
 
             LatinIMEUtil.GCUtils.getInstance().reset();
@@ -654,8 +698,9 @@ public class KeyboardSwitcher implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
             String key) {
         if (PREF_KEYBOARD_LAYOUT.equals(key)) {
-            changeLatinKeyboardView(Integer.valueOf(sharedPreferences
-                    .getString(key, DEFAULT_LAYOUT_ID)), true);
+            mThemePrefId = parseThemePref(sharedPreferences
+                    .getString(key, DEFAULT_LAYOUT_ID));
+            changeLatinKeyboardView(mThemePrefId, true);
         } else if (LatinIMESettings.PREF_SETTINGS_KEY.equals(key)) {
             updateSettingsKeyState(sharedPreferences);
             recreateInputView();
