@@ -1,46 +1,66 @@
 apply plugin: 'com.android.application'
 
 android {
-    compileSdkVersion 26
+    namespace 'org.pocketworkstation.pckeyboard'
+    compileSdk 35
+
     defaultConfig {
         applicationId 'org.pocketworkstation.pckeyboard'
-        minSdkVersion 14
-        targetSdkVersion 26
-        versionCode 1041001
-        versionName "v1.41.1"
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        minSdk 14
+        targetSdk 35
+        versionCode 1042000
+        versionName "v1.42.0"
         externalNativeBuild {
             cmake {
                 cppFlags ""
             }
         }
     }
+
+    signingConfigs {
+        release {
+            // Filled in by CI from repository secrets (see
+            // .github/workflows/build-apk.yml). When the environment
+            // variables are absent the release APK is built unsigned.
+            def keystoreFile = System.getenv('KEYSTORE_FILE')
+            if (keystoreFile != null && file(keystoreFile).exists()) {
+                storeFile file(keystoreFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            def keystoreFile = System.getenv('KEYSTORE_FILE')
+            if (keystoreFile != null && file(keystoreFile).exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
+
     externalNativeBuild {
         cmake {
             path "CMakeLists.txt"
         }
     }
+
     productFlavors {
     }
-    lintOptions {
+
+    lint {
         checkReleaseBuilds false
-        // Or, if you prefer, you can continue to check for errors in release builds,
-        // but continue the build even when errors are found:
-        //abortOnError false
     }
 }
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    implementation 'com.android.support:appcompat-v7:27.1.1'
-    implementation "com.android.support:support-compat:26.0.0"
-    testImplementation 'junit:junit:4.12'
-    androidTestImplementation 'com.android.support.test:runner:1.0.2'
-    androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
+    // Used by LatinIME's optional keyboard notification. Scheduled to be
+    // replaced with framework APIs; appcompat was unused and removed.
+    implementation 'com.android.support:support-compat:26.0.0'
+    testImplementation 'junit:junit:4.13.2'
 }
