@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
+<!-- 
 /* 
 **
 ** Copyright 2008, The Android Open Source Project
@@ -47,4 +47,7 @@
     <color name="key_background_pressed_material_light">#2637474F</color>
     <color name="key_text_color_material_light">#000000</color>
     <color name="key_hint_letter_color_material_light">#B337474F</color>
+
+    <!-- Launcher icon background for the adaptive icon (Android 8+). -->
+    <color name="ic_launcher_background">#FF220044</color>
 </resources>
