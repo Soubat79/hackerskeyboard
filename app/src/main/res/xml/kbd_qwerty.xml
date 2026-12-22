@@ -288,8 +288,8 @@
             android:popupKeyboard="@xml/popup_punctuation"
             android:isModifier="true" />
         <Key
-            android:keyLabel=":-)"
-            android:keyOutputText=":-) "
+            android:keyLabel="🙂"
+            android:keyOutputText="🙂 "
             android:keyIcon="@drawable/hint_popup"
             android:popupKeyboard="@xml/popup_smileys"
             android:keyWidth="20%p"
@@ -474,8 +474,8 @@
             android:popupKeyboard="@xml/popup_punctuation"
             android:isModifier="true" />
         <Key
-            android:keyLabel=":-)"
-            android:keyOutputText=":-) "
+            android:keyLabel="🙂"
+            android:keyOutputText="🙂 "
             android:keyIcon="@drawable/hint_popup"
             android:popupKeyboard="@xml/popup_smileys"
             android:keyWidth="25%p"
