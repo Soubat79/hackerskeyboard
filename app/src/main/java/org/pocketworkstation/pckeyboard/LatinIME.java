@@ -23,6 +23,7 @@ import com.google.android.voiceime.VoiceRecognitionTrigger;
 import org.xmlpull.v1.XmlPullParserException;
 
 import android.app.AlertDialog;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -45,8 +46,6 @@ import android.os.SystemClock;
 import android.os.Vibrator;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceManager;
-import android.support.v4.app.NotificationCompat;
-import android.support.v4.app.NotificationManagerCompat;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -234,6 +233,7 @@ public class LatinIME extends InputMethodService implements
     private boolean mEnableVoice = true;
     private boolean mVoiceOnPrimary;
     private int mOrientation;
+    private int mNightMode = Configuration.UI_MODE_NIGHT_UNDEFINED;
     private List<CharSequence> mSuggestPuncList;
     // Keep track of the last selection range to decide if we need to show word
     // alternatives
@@ -363,12 +363,14 @@ public class LatinIME extends InputMethodService implements
         mResources = getResources();
         final Configuration conf = mResources.getConfiguration();
         mOrientation = conf.orientation;
+        mNightMode = conf.uiMode & Configuration.UI_MODE_NIGHT_MASK;
         final SharedPreferences prefs = PreferenceManager
                 .getDefaultSharedPreferences(this);
         mLanguageSwitcher = new LanguageSwitcher(this);
         mLanguageSwitcher.loadLocales(prefs);
         mKeyboardSwitcher = KeyboardSwitcher.getInstance();
         mKeyboardSwitcher.setLanguageSwitcher(mLanguageSwitcher);
+        mKeyboardSwitcher.setNightMode(mNightMode);
         mSystemLocale = conf.locale.toString();
         mLanguageSwitcher.setSystemLocale(conf.locale);
         String inputLanguage = mLanguageSwitcher.getInputLanguage();
@@ -412,7 +414,11 @@ public class LatinIME extends InputMethodService implements
         pFilter.addAction("android.intent.action.PACKAGE_ADDED");
         pFilter.addAction("android.intent.action.PACKAGE_REPLACED");
         pFilter.addAction("android.intent.action.PACKAGE_REMOVED");
-        registerReceiver(mPluginManager, pFilter);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            registerReceiver(mPluginManager, pFilter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(mPluginManager, pFilter);
+        }
 
         LatinIMEUtil.GCUtils.getInstance().reset();
         boolean tryGC = true;
@@ -431,7 +437,11 @@ public class LatinIME extends InputMethodService implements
         // register to receive ringer mode changes for silent mode
         IntentFilter filter = new IntentFilter(
                 AudioManager.RINGER_MODE_CHANGED_ACTION);
-        registerReceiver(mReceiver, filter);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            registerReceiver(mReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(mReceiver, filter);
+        }
         prefs.registerOnSharedPreferenceChangeListener(this);
         setNotification(mKeyboardNotification);
     }
@@ -481,58 +491,56 @@ public class LatinIME extends InputMethodService implements
 
         if (visible && mNotificationReceiver == null) {
             createNotificationChannel();
-            int icon = R.drawable.icon;
             CharSequence text = "Keyboard notification enabled.";
             long when = System.currentTimeMillis();
 
-            // TODO: clean this up?
             mNotificationReceiver = new NotificationReceiver(this);
             final IntentFilter pFilter = new IntentFilter(NotificationReceiver.ACTION_SHOW);
             pFilter.addAction(NotificationReceiver.ACTION_SETTINGS);
-            registerReceiver(mNotificationReceiver, pFilter);
-            
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                registerReceiver(mNotificationReceiver, pFilter, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(mNotificationReceiver, pFilter);
+            }
+
+            // Immutable PendingIntents are required when targeting Android 12+.
             Intent notificationIntent = new Intent(NotificationReceiver.ACTION_SHOW);
-            PendingIntent contentIntent = PendingIntent.getBroadcast(getApplicationContext(), 1, notificationIntent, 0);
-            //PendingIntent contentIntent = PendingIntent.getActivity(this, 0, notificationIntent, 0);
+            PendingIntent contentIntent = PendingIntent.getBroadcast(getApplicationContext(), 1,
+                    notificationIntent, PendingIntent.FLAG_IMMUTABLE);
 
             Intent configIntent = new Intent(NotificationReceiver.ACTION_SETTINGS);
-            PendingIntent configPendingIntent =
-                    PendingIntent.getBroadcast(getApplicationContext(), 2, configIntent, 0);
+            PendingIntent configPendingIntent = PendingIntent.getBroadcast(getApplicationContext(), 2,
+                    configIntent, PendingIntent.FLAG_IMMUTABLE);
 
             String title = "Show Hacker's Keyboard";
             String body = "Select this to open the keyboard. Disable in settings.";
 
-            NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-                    .setSmallIcon(R.drawable.icon_hk_notification)
-                    .setColor(0xff220044)
+            Notification.Builder mBuilder;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                mBuilder = new Notification.Builder(this, NOTIFICATION_CHANNEL_ID);
+            } else {
+                mBuilder = new Notification.Builder(this);
+            }
+            mBuilder.setSmallIcon(R.drawable.icon_hk_notification)
                     .setAutoCancel(false) //Make this notification automatically dismissed when the user touches it -> false.
                     .setTicker(text)
-                    .setContentTitle(title)
-                    .setContentText(body)
-                    .setContentIntent(contentIntent)
-                    .setOngoing(true)
-                    .addAction(R.drawable.icon_hk_notification, getString(R.string.notification_action_settings),
-                            configPendingIntent)
-                    .setPriority(NotificationCompat.PRIORITY_DEFAULT);
-
-            /*
-            Notification notification = new Notification.Builder(getApplicationContext())
-                    .setAutoCancel(false) //Make this notification automatically dismissed when the user touches it -> false.
-                    .setTicker(text)
-                    .setContentTitle(title)
-                    .setContentText(body)
                     .setWhen(when)
-                    .setSmallIcon(icon)
+                    .setContentTitle(title)
+                    .setContentText(body)
                     .setContentIntent(contentIntent)
-                    .getNotification();
-            notification.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
-            mNotificationManager.notify(ID, notification);
-            */
+                    .setOngoing(true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                mBuilder.setPriority(Notification.PRIORITY_DEFAULT);
+                mBuilder.addAction(R.drawable.icon_hk_notification,
+                        getString(R.string.notification_action_settings), configPendingIntent);
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                mBuilder.setColor(0xff220044);
+            }
+            Notification notification = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN)
+                    ? mBuilder.build() : mBuilder.getNotification();
 
-            NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
-
-            // notificationId is a unique int for each notification that you must define
-            notificationManager.notify(NOTIFICATION_ONGOING_ID, mBuilder.build());
+            mNotificationManager.notify(NOTIFICATION_ONGOING_ID, notification);
 
         } else if (mNotificationReceiver != null) {
             mNotificationManager.cancel(NOTIFICATION_ONGOING_ID);
@@ -654,7 +662,7 @@ public class LatinIME extends InputMethodService implements
         unregisterReceiver(mReceiver);
         unregisterReceiver(mPluginManager);
         if (mNotificationReceiver != null) {
-        	unregisterReceiver(mNotificationReceiver);
+                unregisterReceiver(mNotificationReceiver);
             mNotificationReceiver = null;
         }
         super.onDestroy();
@@ -689,6 +697,13 @@ public class LatinIME extends InputMethodService implements
             reloadKeyboards();
             removeCandidateViewContainer();
         }
+        // Follow system day/night changes for the "Auto" keyboard theme.
+        int nightMode = conf.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        if (mKeyboardSwitcher != null && nightMode != mNightMode) {
+            mNightMode = nightMode;
+            mKeyboardSwitcher.setNightMode(nightMode);
+            mKeyboardSwitcher.recreateInputView();
+        }
         mConfigurationChanging = true;
         super.onConfigurationChanged(conf);
         mConfigurationChanging = false;
@@ -706,19 +721,19 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public AbstractInputMethodImpl onCreateInputMethodInterface() {
-    	return new MyInputMethodImpl();
+        return new MyInputMethodImpl();
     }
     
     IBinder mToken;
     public class MyInputMethodImpl extends InputMethodImpl {
-    	@Override
-    	public void attachToken(IBinder token) {
-    		super.attachToken(token);
-    		Log.i(TAG, "attachToken " + token);
-    		if (mToken == null) {
-    			mToken = token;
-    		}
-    	}
+        @Override
+        public void attachToken(IBinder token) {
+                super.attachToken(token);
+                Log.i(TAG, "attachToken " + token);
+                if (mToken == null) {
+                        mToken = token;
+                }
+        }
     }
     
     @Override
@@ -1154,10 +1169,10 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public boolean onEvaluateInputViewShown() {
-    	boolean parent = super.onEvaluateInputViewShown();
-    	boolean wanted = mForceKeyboardOn || parent;
-    	//Log.i(TAG, "OnEvaluateInputViewShown, parent=" + parent + " + " wanted=" + wanted);
-    	return wanted;
+        boolean parent = super.onEvaluateInputViewShown();
+        boolean wanted = mForceKeyboardOn || parent;
+        //Log.i(TAG, "OnEvaluateInputViewShown, parent=" + parent + " + " wanted=" + wanted);
+        return wanted;
     }
     
     @Override
