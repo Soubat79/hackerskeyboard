@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vector foreground for the adaptive launcher icon: a 5-row keyboard glyph
+     (3 key rows + spacebar) drawn in the 66dp safe zone of the 108dp canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M26.5,28 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M42.5,28 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M58.5,28 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M74.5,28 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M26.5,44 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M42.5,44 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M58.5,44 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M74.5,44 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M26.5,60 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M42.5,60 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M58.5,60 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M74.5,60 h7.0 a2.5,2.5 0 0 1 2.5,2.5 v7.0 a2.5,2.5 0 0 1 -2.5,2.5 h-7.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-7.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M38.5,77 h31.0 a2.5,2.5 0 0 1 2.5,2.5 v3.0 a2.5,2.5 0 0 1 -2.5,2.5 h-31.0 a2.5,2.5 0 0 1 -2.5,-2.5 v-3.0 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+</vector>
